@@ -41,6 +41,11 @@ Body: `{ categoryId, title, url, price?, notes? }`
 Body: `{ purchased: boolean }`
 - Atualiza `purchased` e `purchasedAt`.
 
+### `PATCH /api/items/:id/vote` (admin)
+Body: `{ vote: "like" | "dislike" | null }`
+- Atualiza `likes` e `dislikes` em uma única operação atômica com pipeline (`$filter` + `$setUnion`): remove o usuário de ambas as arrays e adiciona na array escolhida; `null` apenas remove o voto.
+- Garante no máximo um voto por usuário por item.
+
 ### `DELETE /api/items/:id` (admin)
 - Remove item.
 

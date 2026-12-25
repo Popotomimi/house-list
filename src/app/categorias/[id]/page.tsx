@@ -30,6 +30,13 @@ export default async function CategoryPage({ params }: Props) {
     price: item.price ?? undefined,
     notes: item.notes ?? undefined,
     purchased: item.purchased,
+    likeCount: item.likes?.length ?? 0,
+    dislikeCount: item.dislikes?.length ?? 0,
+    myVote: item.likes?.some((voterId) => String(voterId) === session.user.id)
+      ? "like"
+      : item.dislikes?.some((voterId) => String(voterId) === session.user.id)
+        ? "dislike"
+        : null,
   }));
 
   return (

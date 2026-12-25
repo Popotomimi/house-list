@@ -10,6 +10,8 @@ const itemSchema = new Schema(
     notes: { type: String, trim: true },
     purchased: { type: Boolean, default: false },
     purchasedAt: { type: Date },
+    likes: { type: [{ type: Schema.Types.ObjectId, ref: "User" }], default: [] },
+    dislikes: { type: [{ type: Schema.Types.ObjectId, ref: "User" }], default: [] },
     createdBy: { type: Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }

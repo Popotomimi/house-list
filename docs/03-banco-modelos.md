@@ -46,6 +46,8 @@ Campos:
 - `notes`: string opcional
 - `purchased`: boolean, default `false`
 - `purchasedAt`: Date opcional
+- `likes`: array de ObjectId ref `User`, default `[]` (um voto por usuário)
+- `dislikes`: array de ObjectId ref `User`, default `[]` (um voto por usuário)
 - `createdBy`: ObjectId ref `User`
 - timestamps
 

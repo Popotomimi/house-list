@@ -12,6 +12,8 @@ import {
   MdLink,
   MdRadioButtonUnchecked,
   MdRefresh,
+  MdThumbDown,
+  MdThumbUp,
 } from "react-icons/md";
 
 export type ItemCardData = {
@@ -22,6 +24,9 @@ export type ItemCardData = {
   price?: number;
   notes?: string;
   purchased: boolean;
+  likeCount: number;
+  dislikeCount: number;
+  myVote: "like" | "dislike" | null;
 };
 
 type Props = {
@@ -46,6 +51,7 @@ export function ItemManager({ categoryId, items }: Props) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [votingId, setVotingId] = useState<string | null>(null);
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
   const [refreshingAll, setRefreshingAll] = useState(false);
 
@@ -114,6 +120,26 @@ export function ItemManager({ categoryId, items }: Props) {
       }
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function handleVote(item: ItemCardData, vote: "like" | "dislike") {
+    setVotingId(item.id);
+    try {
+      const res = await fetch(`/api/items/${item.id}/vote`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vote: item.myVote === vote ? null : vote }),
+      });
+      if (res.ok) router.refresh();
+      else {
+        const data = await res.json();
+        window.alert(data.error || "Erro ao registrar voto");
+      }
+    } catch {
+      window.alert("Erro de conexão");
+    } finally {
+      setVotingId(null);
     }
   }
 
@@ -262,10 +288,41 @@ export function ItemManager({ categoryId, items }: Props) {
                   <MdLink /> Ver link
                 </a>
 
+                <div className="mt-auto flex gap-2">
+                  <button
+                    onClick={() => handleVote(item, "like")}
+                    disabled={votingId === item.id}
+                    aria-pressed={item.myVote === "like"}
+                    aria-label={`Curtir ${item.title}`}
+                    className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition disabled:opacity-60 ${
+                      item.myVote === "like"
+                        ? "border-primary/40 bg-primary/10 text-primary"
+                        : "border-border bg-background text-muted hover:bg-surface-hover hover:text-foreground"
+                    }`}
+                  >
+                    <MdThumbUp />
+                    {item.likeCount}
+                  </button>
+                  <button
+                    onClick={() => handleVote(item, "dislike")}
+                    disabled={votingId === item.id}
+                    aria-pressed={item.myVote === "dislike"}
+                    aria-label={`Descurtir ${item.title}`}
+                    className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition disabled:opacity-60 ${
+                      item.myVote === "dislike"
+                        ? "border-red-500/40 bg-red-500/10 text-red-400"
+                        : "border-border bg-background text-muted hover:bg-surface-hover hover:text-foreground"
+                    }`}
+                  >
+                    <MdThumbDown />
+                    {item.dislikeCount}
+                  </button>
+                </div>
+
                 <button
                   onClick={() => togglePurchased(item)}
                   disabled={busyId === item.id}
-                  className={`mt-auto inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition disabled:opacity-60 ${
+                  className={`inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition disabled:opacity-60 ${
                     item.purchased
                       ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/20"
                       : "border-border bg-background text-foreground hover:bg-surface-hover"
